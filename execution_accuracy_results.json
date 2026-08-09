@@ -1,0 +1,284 @@
+[
+  {
+    "id": 1,
+    "db_id": "concert_singer",
+    "question": "Find the names and ages of all singers who performed in concerts at stadiums with a capacity greater than 50,000 after the year 2010, ordered by age descending.",
+    "difficulty": "hard",
+    "ref_sql": "SELECT DISTINCT T1.Name, T1.Age FROM singer AS T1 JOIN singer_in_concert AS T2 ON T1.Singer_ID = T2.Singer_ID JOIN concert AS T3 ON T2.concert_ID = T3.concert_ID JOIN stadium AS T4 ON T3.Stadium_ID = T4.Stadium_ID WHERE T4.Capacity > 50000 AND CAST(T3.Year AS INTEGER) > 2010 ORDER BY T1.Age DESC;",
+    "ref_execution_output_rows": [
+      [
+        "Adele",
+        32
+      ],
+      [
+        "Ed Sheeran",
+        29
+      ]
+    ],
+    "base_model": {
+      "sql": "SELECT S.Name, S.Age FROM singer S\nJOIN singer_in_concert SC ON S.Singer_ID = SC.Singer_ID\nJOIN concert C ON SC.concert_ID = C.concert_ID\nJOIN stadium ST ON C.Stadium_ID = ST.Stadium_ID\nWHERE ST.Capacity > 50000 AND C.Year > 2010\nORDER BY S.Age DESC;",
+      "execution_match": true,
+      "execution_status": "EXACT_MATCH",
+      "execution_output_rows": [
+        [
+          "Adele",
+          32
+        ],
+        [
+          "Ed Sheeran",
+          29
+        ]
+      ],
+      "gemini_eval": {
+        "model_name": "Base Model (qwen2.5:1.5b)",
+        "score": 0.0,
+        "is_correct": false,
+        "evaluation_summary": "Gemini evaluation error: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=AIzaSyDhSrH_3_luyt8dvZtbbVMtR2OZn_6HhrY'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_response": null
+      }
+    },
+    "lora_model": {
+      "sql": "SELECT T2.name ,  T2.age FROM singer_in_concert AS T1 JOIN singer AS T2 ON T1.singer_id  =  T2.singer_id JOIN concert AS T3 ON T1.concert_id  =  T3.concert_id JOIN stadium AS T4 ON T3.stadium_id  =  T4.stadium_id WHERE T4.capacity  >  50000 AND T3.year  >  2010 ORDER BY T2.age DESC;",
+      "execution_match": true,
+      "execution_status": "EXACT_MATCH",
+      "execution_output_rows": [
+        [
+          "Adele",
+          32
+        ],
+        [
+          "Ed Sheeran",
+          29
+        ]
+      ],
+      "gemini_eval": {
+        "model_name": "LoRA Model (16-bit)",
+        "score": 0.0,
+        "is_correct": false,
+        "evaluation_summary": "Gemini evaluation error: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=AIzaSyDhSrH_3_luyt8dvZtbbVMtR2OZn_6HhrY'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_response": null
+      }
+    },
+    "qlora_model": {
+      "sql": "-- Model not trained",
+      "execution_match": false,
+      "execution_status": "NOT_AVAILABLE",
+      "execution_output_rows": [],
+      "gemini_eval": {
+        "model_name": "QLoRA Model (4-bit)",
+        "score": 0.0,
+        "is_correct": false,
+        "evaluation_summary": "Gemini evaluation error: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=AIzaSyDhSrH_3_luyt8dvZtbbVMtR2OZn_6HhrY'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_response": null
+      }
+    }
+  },
+  {
+    "id": 2,
+    "db_id": "flight_2",
+    "question": "List the names of all airlines that operate flights departing from airports in 'USA' and have a total flight count greater than 3.",
+    "difficulty": "hard",
+    "ref_sql": "SELECT T1.Airline FROM airlines AS T1 JOIN flights AS T2 ON T1.uid = T2.Airline JOIN airports AS T3 ON T2.SourceAirport = T3.AirportCode WHERE T3.Country = 'USA' GROUP BY T1.Airline HAVING count(*) > 3;",
+    "ref_execution_output_rows": [],
+    "base_model": {
+      "sql": "SELECT T1.Airline FROM airlines AS T1 JOIN flights AS T2 ON T1.uid = T2.Airline WHERE T2.SourceAirport IN (SELECT AirportName FROM airports WHERE Country = 'USA') GROUP BY T1.Airline HAVING COUNT(T2.FlightNo) > 3",
+      "execution_match": true,
+      "execution_status": "BAG_MATCH",
+      "execution_output_rows": [],
+      "gemini_eval": {
+        "model_name": "Base Model (qwen2.5:1.5b)",
+        "score": 0.0,
+        "is_correct": false,
+        "evaluation_summary": "Gemini evaluation error: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=AIzaSyDhSrH_3_luyt8dvZtbbVMtR2OZn_6HhrY'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_response": null
+      }
+    },
+    "lora_model": {
+      "sql": "SELECT T1.Airline FROM AIRLINES AS T1 JOIN FLIGHTS AS T2 ON T1.uid  =  T2.Airline GROUP BY T1.Airline HAVING count(*)  >  3 AND T2.SourceAirport  =  (SELECT AirportName FROM AIRPORTS WHERE Country  =  'USA')",
+      "execution_match": true,
+      "execution_status": "BAG_MATCH",
+      "execution_output_rows": [],
+      "gemini_eval": {
+        "model_name": "LoRA Model (16-bit)",
+        "score": 0.0,
+        "is_correct": false,
+        "evaluation_summary": "Gemini evaluation error: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=AIzaSyDhSrH_3_luyt8dvZtbbVMtR2OZn_6HhrY'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_response": null
+      }
+    },
+    "qlora_model": {
+      "sql": "-- Model not trained",
+      "execution_match": false,
+      "execution_status": "NOT_AVAILABLE",
+      "execution_output_rows": [],
+      "gemini_eval": {
+        "model_name": "QLoRA Model (4-bit)",
+        "score": 0.0,
+        "is_correct": false,
+        "evaluation_summary": "Gemini evaluation error: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=AIzaSyDhSrH_3_luyt8dvZtbbVMtR2OZn_6HhrY'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_response": null
+      }
+    }
+  },
+  {
+    "id": 3,
+    "db_id": "pets_1",
+    "question": "Find the average age of students who own more than one pet, categorized by student major.",
+    "difficulty": "hard",
+    "ref_sql": "SELECT T1.major, AVG(T1.age) FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid = T2.stuid GROUP BY T1.major HAVING count(T2.petid) > 1;",
+    "ref_execution_output_rows": [
+      [
+        101,
+        22.666666666666668
+      ]
+    ],
+    "base_model": {
+      "sql": "SELECT \n  s.major,\n  AVG(s.age)\nFROM \n  student s\nJOIN \n  has_pet hp ON s.stuid = hp.stuid\nJOIN \n  pets p ON hp.petid = p.petid\nGROUP BY \n  s.major\nHAVING \n  COUNT(hp.stuid) > 1;",
+      "execution_match": true,
+      "execution_status": "BAG_MATCH",
+      "execution_output_rows": [
+        [
+          101,
+          22.666666666666668
+        ]
+      ],
+      "gemini_eval": {
+        "model_name": "Base Model (qwen2.5:1.5b)",
+        "score": 0.0,
+        "is_correct": false,
+        "evaluation_summary": "Gemini evaluation error: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=AIzaSyDhSrH_3_luyt8dvZtbbVMtR2OZn_6HhrY'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_response": null
+      }
+    },
+    "lora_model": {
+      "sql": "SELECT avg(t2.age) ,  t1.major FROM student AS t1 JOIN has_pet AS t2 ON t1.stuid  =  t2.stuid GROUP BY t1.major HAVING count(*)  >  1;",
+      "execution_match": false,
+      "execution_status": "MODEL_SQL_ERROR",
+      "execution_output_rows": [],
+      "gemini_eval": {
+        "model_name": "LoRA Model (16-bit)",
+        "score": 0.0,
+        "is_correct": false,
+        "evaluation_summary": "Gemini evaluation error: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=AIzaSyDhSrH_3_luyt8dvZtbbVMtR2OZn_6HhrY'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_response": null
+      }
+    },
+    "qlora_model": {
+      "sql": "-- Model not trained",
+      "execution_match": false,
+      "execution_status": "NOT_AVAILABLE",
+      "execution_output_rows": [],
+      "gemini_eval": {
+        "model_name": "QLoRA Model (4-bit)",
+        "score": 0.0,
+        "is_correct": false,
+        "evaluation_summary": "Gemini evaluation error: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=AIzaSyDhSrH_3_luyt8dvZtbbVMtR2OZn_6HhrY'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_response": null
+      }
+    }
+  },
+  {
+    "id": 4,
+    "db_id": "wta_1",
+    "question": "Which player has won the highest number of matches in tournaments held in 2020, and what is their country code?",
+    "difficulty": "very_hard",
+    "ref_sql": "SELECT T1.first_name, T1.last_name, T1.country_code FROM players AS T1 JOIN matches AS T2 ON T1.player_id = T2.winner_id WHERE strftime('%Y', T2.tourney_date) = '2020' GROUP BY T1.player_id ORDER BY count(*) DESC LIMIT 1;",
+    "ref_execution_output_rows": [
+      [
+        "Serena",
+        "Williams",
+        "USA"
+      ]
+    ],
+    "base_model": {
+      "sql": "SELECT p.first_name, p.last_name, p.country_code\nFROM players p\nJOIN (\n  SELECT winner_id, COUNT(*) as match_count\n  FROM matches\n  WHERE tourney_date = '2020-12-31'\n  GROUP BY winner_id\n) m ON p.player_id = m.winner_id\nORDER BY m.match_count DESC\nLIMIT 1;",
+      "execution_match": false,
+      "execution_status": "ORDER_MISMATCH",
+      "execution_output_rows": [],
+      "gemini_eval": {
+        "model_name": "Base Model (qwen2.5:1.5b)",
+        "score": 0.0,
+        "is_correct": false,
+        "evaluation_summary": "Gemini evaluation error: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=AIzaSyDhSrH_3_luyt8dvZtbbVMtR2OZn_6HhrY'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_response": null
+      }
+    },
+    "lora_model": {
+      "sql": "SELECT T1.country_code ,  T1.player_id FROM players AS T1 JOIN matches AS T2 ON T1.player_id  =  T2.winner_id WHERE T2.tourney_date  =  '2020' GROUP BY T1.country_code ORDER BY count(*) DESC LIMIT 1;",
+      "execution_match": false,
+      "execution_status": "ORDER_MISMATCH",
+      "execution_output_rows": [],
+      "gemini_eval": {
+        "model_name": "LoRA Model (16-bit)",
+        "score": 0.0,
+        "is_correct": false,
+        "evaluation_summary": "Gemini evaluation error: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=AIzaSyDhSrH_3_luyt8dvZtbbVMtR2OZn_6HhrY'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_response": null
+      }
+    },
+    "qlora_model": {
+      "sql": "-- Model not trained",
+      "execution_match": false,
+      "execution_status": "NOT_AVAILABLE",
+      "execution_output_rows": [],
+      "gemini_eval": {
+        "model_name": "QLoRA Model (4-bit)",
+        "score": 0.0,
+        "is_correct": false,
+        "evaluation_summary": "Gemini evaluation error: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=AIzaSyDhSrH_3_luyt8dvZtbbVMtR2OZn_6HhrY'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_response": null
+      }
+    }
+  },
+  {
+    "id": 5,
+    "db_id": "battle_death",
+    "question": "Find the names of all locations where battles occurred that involved more than 500 deaths, excluding battles commanded by 'Kaloyan'.",
+    "difficulty": "very_hard",
+    "ref_sql": "SELECT DISTINCT T1.name FROM battle AS T1 JOIN death AS T2 ON T1.id = T2.id WHERE T2.id > 500 AND T1.bulgarian_commander != 'Kaloyan';",
+    "ref_execution_output_rows": [
+      [
+        "Shipka Pass"
+      ]
+    ],
+    "base_model": {
+      "sql": "SELECT DISTINCT location FROM death WHERE caused_by_ship_id IN (SELECT battle.id FROM battle WHERE result LIKE '%more than 500 deaths%' AND bulgarian_commander != 'Kaloyan')",
+      "execution_match": false,
+      "execution_status": "MODEL_SQL_ERROR",
+      "execution_output_rows": [],
+      "gemini_eval": {
+        "model_name": "Base Model (qwen2.5:1.5b)",
+        "score": 0.0,
+        "is_correct": false,
+        "evaluation_summary": "Gemini evaluation error: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=AIzaSyDhSrH_3_luyt8dvZtbbVMtR2OZn_6HhrY'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_response": null
+      }
+    },
+    "lora_model": {
+      "sql": "SELECT T2.name FROM battle AS T1 JOIN death AS T2 ON T1.id  =  T2.caused_by_ship_id WHERE T1.result != 'defeat' GROUP BY T2.name HAVING count(*)  >  500 EXCEPT SELECT T2.name FROM battle AS T1 JOIN death AS T2 ON T1.id  =  T2.caused_by_ship_id WHERE T1.bulgarian_commander  =  'Kaloyan'",
+      "execution_match": false,
+      "execution_status": "MODEL_SQL_ERROR",
+      "execution_output_rows": [],
+      "gemini_eval": {
+        "model_name": "LoRA Model (16-bit)",
+        "score": 0.0,
+        "is_correct": false,
+        "evaluation_summary": "Gemini evaluation error: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=AIzaSyDhSrH_3_luyt8dvZtbbVMtR2OZn_6HhrY'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_response": null
+      }
+    },
+    "qlora_model": {
+      "sql": "-- Model not trained",
+      "execution_match": false,
+      "execution_status": "NOT_AVAILABLE",
+      "execution_output_rows": [],
+      "gemini_eval": {
+        "model_name": "QLoRA Model (4-bit)",
+        "score": 0.0,
+        "is_correct": false,
+        "evaluation_summary": "Gemini evaluation error: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=AIzaSyDhSrH_3_luyt8dvZtbbVMtR2OZn_6HhrY'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_response": null
+      }
+    }
+  }
+]
