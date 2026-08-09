@@ -31,3 +31,5 @@ data/spider_git/
 # Model adapters weights
 models/adapters/
 
+# Generated processed datasets
+data/processed/
