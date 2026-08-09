@@ -1,0 +1,29 @@
+# Python environment
+.venv/
+venv/
+env/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+
+# Environment configurations
+.env
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Model adapters & large checkpoints
+models/adapters/lora_16bit/checkpoint-*
+models/adapters/qlora_4bit/checkpoint-*
+*.zip
+*.tar.gz
+
+# Logs
+*.log
+
+# Large Datasets
+data/spider/
+data/spider_git/
