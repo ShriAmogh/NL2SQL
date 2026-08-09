@@ -1,0 +1,16 @@
+torch
+transformers
+peft
+bitsandbytes
+trl
+accelerate
+datasets
+google-genai
+python-dotenv
+pandas
+tabulate
+tqdm
+sqlglot
+pytest
+requests
+ollama
