@@ -27,3 +27,7 @@ models/adapters/qlora_4bit/checkpoint-*
 # Large Datasets
 data/spider/
 data/spider_git/
+
+# Model adapters weights
+models/adapters/
+
