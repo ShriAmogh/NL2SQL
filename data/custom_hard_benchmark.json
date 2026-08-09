@@ -1,0 +1,42 @@
+[
+  {
+    "id": "custom_hard_001",
+    "db_id": "concert_singer",
+    "schema": "CREATE TABLE stadium (\n  Stadium_ID INTEGER PRIMARY KEY,\n  Location TEXT,\n  Name TEXT,\n  Capacity INTEGER,\n  Highest INTEGER,\n  Lowest INTEGER,\n  Average INTEGER\n);\n\nCREATE TABLE singer (\n  Singer_ID INTEGER PRIMARY KEY,\n  Name TEXT,\n  Country TEXT,\n  Song_Name TEXT,\n  Song_release_year TEXT,\n  Age INTEGER,\n  Is_male OTHERS\n);\n\nCREATE TABLE concert (\n  concert_ID INTEGER PRIMARY KEY,\n  concert_Name TEXT,\n  Theme TEXT,\n  Stadium_ID TEXT,\n  Year TEXT\n);\n\nCREATE TABLE singer_in_concert (\n  concert_ID INTEGER PRIMARY KEY,\n  Singer_ID TEXT\n);",
+    "question": "Find the names and ages of all singers who performed in concerts at stadiums with a capacity greater than 50,000 after the year 2010, ordered by age descending.",
+    "query": "SELECT DISTINCT T1.Name, T1.Age FROM singer AS T1 JOIN singer_in_concert AS T2 ON T1.Singer_ID = T2.Singer_ID JOIN concert AS T3 ON T2.concert_ID = T3.concert_ID JOIN stadium AS T4 ON T3.Stadium_ID = T4.Stadium_ID WHERE T4.Capacity > 50000 AND T3.Year > 2010 ORDER BY T1.Age DESC;",
+    "difficulty": "hard"
+  },
+  {
+    "id": "custom_hard_002",
+    "db_id": "flight_2",
+    "schema": "CREATE TABLE airlines (\n  uid INTEGER PRIMARY KEY,\n  Airline TEXT,\n  Abbreviation TEXT,\n  Country TEXT\n);\n\nCREATE TABLE airports (\n  City TEXT,\n  AirportCode TEXT PRIMARY KEY,\n  AirportName TEXT,\n  Country TEXT\n);\n\nCREATE TABLE flights (\n  Airline INTEGER,\n  FlightNo INTEGER,\n  SourceAirport TEXT,\n  DestAirport TEXT\n);",
+    "question": "List the names of all airlines that operate flights departing from airports in 'USA' and have a total flight count greater than 3.",
+    "query": "SELECT T1.Airline FROM airlines AS T1 JOIN flights AS T2 ON T1.uid = T2.Airline WHERE T2.SourceAirport = (SELECT AirportName FROM airports WHERE Country = 'USA') GROUP BY T1.Airline HAVING COUNT(*) > 3;",
+    "difficulty": "hard"
+  },
+  {
+    "id": "custom_hard_003",
+    "db_id": "concert_singer",
+    "schema": "CREATE TABLE stadium (\n  Stadium_ID INTEGER PRIMARY KEY,\n  Location TEXT,\n  Name TEXT,\n  Capacity INTEGER,\n  Highest INTEGER,\n  Lowest INTEGER,\n  Average INTEGER\n);\n\nCREATE TABLE concert (\n  concert_ID INTEGER PRIMARY KEY,\n  concert_Name TEXT,\n  Theme TEXT,\n  Stadium_ID TEXT,\n  Year TEXT\n);",
+    "question": "Find the average capacity of stadiums that have hosted concerts, grouped by stadium location.",
+    "query": "SELECT T1.Location, AVG(T1.Capacity) FROM stadium AS T1 JOIN concert AS T2 ON T1.Stadium_ID = T2.Stadium_ID GROUP BY T1.Location;",
+    "difficulty": "hard"
+  },
+  {
+    "id": "custom_hard_004",
+    "db_id": "pets_1",
+    "schema": "CREATE TABLE student (\n  stuid INTEGER PRIMARY KEY,\n  lname TEXT,\n  fname TEXT,\n  age INTEGER,\n  sex TEXT,\n  major TEXT,\n  advisor INTEGER,\n  city_code TEXT\n);\n\nCREATE TABLE has_pet (\n  stuid INTEGER,\n  petid INTEGER\n);",
+    "question": "How many pets are owned by students of each major?",
+    "query": "SELECT T1.major, COUNT(T2.petid) FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid = T2.stuid GROUP BY T1.major;",
+    "difficulty": "hard"
+  },
+  {
+    "id": "custom_hard_005",
+    "db_id": "wta_1",
+    "schema": "CREATE TABLE players (\n  player_id INTEGER PRIMARY KEY,\n  first_name TEXT,\n  last_name TEXT,\n  hand TEXT,\n  birth_date TEXT,\n  country_code TEXT\n);\n\nCREATE TABLE matches (\n  tourney_id TEXT,\n  tourney_name TEXT,\n  tourney_date TEXT,\n  winner_id INTEGER,\n  loser_id INTEGER,\n  score TEXT\n);",
+    "question": "Find the country codes and total number of matches won for each winner player, ordered by matches won descending.",
+    "query": "SELECT T1.country_code, COUNT(*) FROM players AS T1 JOIN matches AS T2 ON T1.player_id = T2.winner_id GROUP BY T1.country_code ORDER BY COUNT(*) DESC;",
+    "difficulty": "very_hard"
+  }
+]
