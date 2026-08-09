@@ -1,0 +1,202 @@
+[
+  {
+    "id": 1,
+    "db_id": "concert_singer",
+    "question": "Find the names and ages of all singers who performed in concerts at stadiums with a capacity greater than 50,000 after the year 2010, ordered by age descending.",
+    "difficulty": "hard",
+    "ref_sql": "SELECT DISTINCT T1.Name, T1.Age FROM singer AS T1 JOIN singer_in_concert AS T2 ON T1.Singer_ID = T2.Singer_ID JOIN concert AS T3 ON T2.concert_ID = T3.concert_ID JOIN stadium AS T4 ON T3.Stadium_ID = T4.Stadium_ID WHERE T4.Capacity > 50000 AND CAST(T3.Year AS INTEGER) > 2010 ORDER BY T1.Age DESC;",
+    "base_model": {
+      "sql": "SELECT Singer.Name, Singer.Age\nFROM singer\nJOIN singer_in_concert ON singer.Singer_ID = singer_in_concert.Singer_ID\nJOIN concert ON singer_in_concert.concert_ID = concert.concert_ID\nJOIN stadium ON stadium.Stadium_ID = concert.Stadium_ID\nWHERE stadium.Capacity > 50000 AND YEAR(concert.Year) > 2010\nORDER BY Singer.Age DESC;",
+      "execution_match": false,
+      "gemini_eval": {
+        "model_name": "Base Model (qwen2.5:1.5b)",
+        "score": 0.0,
+        "is_correct": false,
+        "evaluation_summary": "The model-generated SQL query is incorrect because it uses the `YEAR()` function on the `concert.Year` column. SQLite does not have a built-in `YEAR()` function, which causes a 'no such function: YEAR' execution error. The reference query correctly uses `CAST(T3.Year AS INTEGER)` to convert the text-based year to an integer for comparison.",
+        "raw_response": "```json\n{\n  \"score\": 0,\n  \"is_correct\": false,\n  \"evaluation_summary\": \"The model-generated SQL query is incorrect because it uses the `YEAR()` function on the `concert.Year` column. SQLite does not have a built-in `YEAR()` function, which causes a 'no such function: YEAR' execution error. The reference query correctly uses `CAST(T3.Year AS INTEGER)` to convert the text-based year to an integer for comparison.\"\n}\n```"
+      }
+    },
+    "lora_model": {
+      "sql": "SELECT t2.name ,  t2.age FROM singer_in_concert AS t1 JOIN singer AS t2 ON t1.singer_id  =  t2.singer_id JOIN concert AS t3 ON t1.concert_id  =  t3.concert_id JOIN stadium AS t4 ON t3.stadium_id  =  t4.stadium_id WHERE t4.capacity  >  50000 AND t3.year  >  2010 ORDER BY t2.age DESC;",
+      "execution_match": true,
+      "gemini_eval": {
+        "model_name": "LoRA Model (16-bit)",
+        "score": 3.0,
+        "is_correct": false,
+        "evaluation_summary": "The model's query is incorrect because it misses two crucial elements. First, it omits the `DISTINCT` keyword, which means it could return duplicate singer names and ages if a singer performed in multiple qualifying concerts, while the question asks for 'names and ages of all singers', implying unique individuals. Second, and more critically, it fails to cast the `Year` column (which is `TEXT`) to an `INTEGER` before performing a numerical comparison (`t3.year > 2010`). Comparing text values numerically can lead to incorrect results (e.g., '9' > '10' is true in string comparison), making the filtering condition unreliable and functionally incorrect.",
+        "raw_response": "{\n  \"score\": 3,\n  \"is_correct\": false,\n  \"evaluation_summary\": \"The model's query is incorrect because it misses two crucial elements. First, it omits the `DISTINCT` keyword, which means it could return duplicate singer names and ages if a singer performed in multiple qualifying concerts, while the question asks for 'names and ages of all singers', implying unique individuals. Second, and more critically, it fails to cast the `Year` column (which is `TEXT`) to an `INTEGER` before performing a numerical comparison (`t3.year > 2010`). Comparing text values numerically can lead to incorrect results (e.g., '9' > '10' is true in string comparison), making the filtering condition unreliable and functionally incorrect.\"\n}"
+      }
+    },
+    "qlora_model": {
+      "sql": "-- Model not trained yet",
+      "execution_match": false,
+      "gemini_eval": {
+        "model_name": "QLoRA Model (4-bit)",
+        "score": 0.0,
+        "is_correct": false,
+        "evaluation_summary": "The model did not generate a SQL query; instead, it returned 'Model not trained yet'. Therefore, it cannot be evaluated for correctness against the reference SQL.",
+        "raw_response": "{\"score\": 0, \"is_correct\": false, \"evaluation_summary\": \"The model did not generate a SQL query; instead, it returned 'Model not trained yet'. Therefore, it cannot be evaluated for correctness against the reference SQL.\"}"
+      }
+    }
+  },
+  {
+    "id": 2,
+    "db_id": "flight_2",
+    "question": "List the names of all airlines that operate flights departing from airports in 'USA' and have a total flight count greater than 3.",
+    "difficulty": "hard",
+    "ref_sql": "SELECT T1.Airline FROM airlines AS T1 JOIN flights AS T2 ON T1.uid = T2.Airline JOIN airports AS T3 ON T2.SourceAirport = T3.AirportCode WHERE T3.Country = 'USA' GROUP BY T1.Airline HAVING count(*) > 3;",
+    "base_model": {
+      "sql": "SELECT T1.Airline FROM airports AS T1 JOIN airlines AS T2 ON T1.AirportCode = T2.AirportCode WHERE T1.Country = 'USA' GROUP BY T2.Airline HAVING COUNT(DISTINCT T1.SourceAirport) > 3",
+      "execution_match": false,
+      "gemini_eval": {
+        "model_name": "Base Model (qwen2.5:1.5b)",
+        "score": 0.0,
+        "is_correct": false,
+        "evaluation_summary": "The model's SQL query is fundamentally incorrect and cannot execute. It attempts to select 'T1.Airline' where T1 is the 'airports' table, which does not have an 'Airline' column, leading to a 'no such column' error. Furthermore, the JOIN condition 'T1.AirportCode = T2.AirportCode' is invalid because the 'airlines' table (T2) does not contain an 'AirportCode' column. Even if the query could execute, the HAVING clause 'COUNT(DISTINCT T1.SourceAirport) > 3' incorrectly counts distinct source airports instead of the total flight count as required by the question.",
+        "raw_response": "```json\n{\n  \"score\": 0,\n  \"is_correct\": false,\n  \"evaluation_summary\": \"The model's SQL query is fundamentally incorrect and cannot execute. It attempts to select 'T1.Airline' where T1 is the 'airports' table, which does not have an 'Airline' column, leading to a 'no such column' error. Furthermore, the JOIN condition 'T1.AirportCode = T2.AirportCode' is invalid because the 'airlines' table (T2) does not contain an 'AirportCode' column. Even if the query could execute, the HAVING clause 'COUNT(DISTINCT T1.SourceAirport) > 3' incorrectly counts distinct source airports instead of the total flight count as required by the question.\"\n}\n```"
+      }
+    },
+    "lora_model": {
+      "sql": "SELECT T1.Airline FROM AIRLINES AS T1 JOIN FLIGHTS AS T2 ON T1.uid  =  T2.Airline WHERE T2.SourceAirport  =  (SELECT AirportName FROM AIRPORTS WHERE Country  =  'USA') GROUP BY T1.Airline HAVING count(*)  >  3;",
+      "execution_match": true,
+      "gemini_eval": {
+        "model_name": "LoRA Model (16-bit)",
+        "score": 2.0,
+        "is_correct": false,
+        "evaluation_summary": "The model's query is incorrect. It attempts to filter flights by comparing `T2.SourceAirport` (which stores an AirportCode) with `AirportName` values returned by a subquery. This is a logical type mismatch, as AirportCode and AirportName are distinct identifiers. Furthermore, the subquery `(SELECT AirportName FROM AIRPORTS WHERE Country = 'USA')` is likely to return multiple airport names, which is not compatible with the equality operator `=` in standard SQL (it should use `IN`). While the execution results show a match, this is likely due to an empty dataset or SQLite's non-standard handling of the subquery, leading to an accidental match rather than semantic correctness. The query does not correctly identify flights originating from USA airports.",
+        "raw_response": "```json\n{\n  \"score\": 2,\n  \"is_correct\": false,\n  \"evaluation_summary\": \"The model's query is incorrect. It attempts to filter flights by comparing `T2.SourceAirport` (which stores an AirportCode) with `AirportName` values returned by a subquery. This is a logical type mismatch, as AirportCode and AirportName are distinct identifiers. Furthermore, the subquery `(SELECT AirportName FROM AIRPORTS WHERE Country = 'USA')` is likely to return multiple airport names, which is not compatible with the equality operator `=` in standard SQL (it should use `IN`). While the execution results show a match, this is likely due to an empty dataset or SQLite's non-standard handling of the subquery, leading to an accidental match rather than semantic correctness. The query does not correctly identify flights originating from USA airports.\"\n}\n```"
+      }
+    },
+    "qlora_model": {
+      "sql": "-- Model not trained yet",
+      "execution_match": false,
+      "gemini_eval": {
+        "model_name": "QLoRA Model (4-bit)",
+        "score": 0.0,
+        "is_correct": false,
+        "evaluation_summary": "The model did not generate any SQL query, returning '-- Model not trained yet'. Therefore, it cannot be correct and fails to answer the question.",
+        "raw_response": "{\n  \"score\": 0,\n  \"is_correct\": false,\n  \"evaluation_summary\": \"The model did not generate any SQL query, returning '-- Model not trained yet'. Therefore, it cannot be correct and fails to answer the question.\"\n}"
+      }
+    }
+  },
+  {
+    "id": 3,
+    "db_id": "pets_1",
+    "question": "Find the average age of students who own more than one pet, categorized by student major.",
+    "difficulty": "hard",
+    "ref_sql": "SELECT T1.major, AVG(T1.age) FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid = T2.stuid GROUP BY T1.major HAVING count(T2.petid) > 1;",
+    "base_model": {
+      "sql": "SELECT AVG(student.age), student.major\nFROM student\nJOIN has_pet ON student.stuid = has_pet.stuid\nJOIN pets ON has_pet.petid = pets.petid\nGROUP BY student.major\nHAVING COUNT(pets.petid) > 1;",
+      "execution_match": true,
+      "gemini_eval": {
+        "model_name": "Base Model (qwen2.5:1.5b)",
+        "score": 3.0,
+        "is_correct": false,
+        "evaluation_summary": "The model's SQL query, similar to the provided reference, incorrectly implements the condition 'students who own more than one pet'. Both queries group by student major first and then use `HAVING COUNT(petid) > 1`. This condition counts the total number of pet records across all students within a major, rather than identifying individual students who own more than one pet. Consequently, the query will include majors where no single student owns more than one pet, as long as the total pet count for that major exceeds one. To correctly answer the question, a subquery or CTE should first identify students who own more than one pet, and then their average age should be calculated grouped by major. Additionally, the join to the `pets` table is unnecessary as no information from that table is used.",
+        "raw_response": "```json\n{\n  \"score\": 3,\n  \"is_correct\": false,\n  \"evaluation_summary\": \"The model's SQL query, similar to the provided reference, incorrectly implements the condition 'students who own more than one pet'. Both queries group by student major first and then use `HAVING COUNT(petid) > 1`. This condition counts the total number of pet records across all students within a major, rather than identifying individual students who own more than one pet. Consequently, the query will include majors where no single student owns more than one pet, as long as the total pet count for that major exceeds one. To correctly answer the question, a subquery or CTE should first identify students who own more than one pet, and then their average age should be calculated grouped by major. Additionally, the join to the `pets` table is unnecessary as no information from that table is used.\"\n}\n```"
+      }
+    },
+    "lora_model": {
+      "sql": "SELECT avg(age) ,  major FROM student WHERE stuid IN ( SELECT T1.stuid FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid GROUP BY T1.stuid HAVING count(*)  >  1 ) GROUP BY T1.major;",
+      "execution_match": false,
+      "gemini_eval": {
+        "model_name": "LoRA Model (16-bit)",
+        "score": 5.0,
+        "is_correct": false,
+        "evaluation_summary": "The model's SQL query demonstrates a correct logical approach to solving the problem: it accurately identifies students who own more than one pet using a subquery and then aims to calculate the average age of these specific students, grouped by their major. However, the query contains a syntax error in the outer query's `GROUP BY` clause, referencing `T1.major` where `T1` is not defined (it should simply be `major` or `student.major`). This error prevents the query from executing. The reference query, while syntactically correct, is logically flawed as it incorrectly filters by `HAVING count(T2.petid) > 1` after grouping by major, which may include ages of students who do not individually own more than one pet in the average.",
+        "raw_response": "```json\n{\n  \"score\": 5,\n  \"is_correct\": false,\n  \"evaluation_summary\": \"The model's SQL query demonstrates a correct logical approach to solving the problem: it accurately identifies students who own more than one pet using a subquery and then aims to calculate the average age of these specific students, grouped by their major. However, the query contains a syntax error in the outer query's `GROUP BY` clause, referencing `T1.major` where `T1` is not defined (it should simply be `major` or `student.major`). This error prevents the query from executing. The reference query, while syntactically correct, is logically flawed as it incorrectly filters by `HAVING count(T2.petid) > 1` after grouping by major, which may include ages of students who do not individually own more than one pet in the average.\"\n}\n```"
+      }
+    },
+    "qlora_model": {
+      "sql": "-- Model not trained yet",
+      "execution_match": false,
+      "gemini_eval": {
+        "model_name": "QLoRA Model (4-bit)",
+        "score": 0.0,
+        "is_correct": false,
+        "evaluation_summary": "The model did not generate any SQL query. It returned 'Model not trained yet', making it impossible to evaluate for correctness against the reference.",
+        "raw_response": "{\"score\": 0, \"is_correct\": false, \"evaluation_summary\": \"The model did not generate any SQL query. It returned 'Model not trained yet', making it impossible to evaluate for correctness against the reference.\"}"
+      }
+    }
+  },
+  {
+    "id": 4,
+    "db_id": "wta_1",
+    "question": "Which player has won the highest number of matches in tournaments held in 2020, and what is their country code?",
+    "difficulty": "very_hard",
+    "ref_sql": "SELECT T1.first_name, T1.last_name, T1.country_code FROM players AS T1 JOIN matches AS T2 ON T1.player_id = T2.winner_id WHERE strftime('%Y', T2.tourney_date) = '2020' GROUP BY T1.player_id ORDER BY count(*) DESC LIMIT 1;",
+    "base_model": {
+      "sql": "SELECT P.first_name, P.last_name, P.country_code\nFROM players P\nJOIN (\n  SELECT winner_id, COUNT(*) as num_matches\n  FROM matches\n  WHERE STRFTIME('%Y', tourney_date) = '2020'\n  GROUP BY winner_id\n) M\nON P.player_id = M.winner_id\nORDER BY M.num_matches DESC\nLIMIT 1;",
+      "execution_match": true,
+      "gemini_eval": {
+        "model_name": "Base Model (qwen2.5:1.5b)",
+        "score": 10.0,
+        "is_correct": true,
+        "evaluation_summary": "The model's SQL query correctly answers the question. It uses a subquery to first calculate the number of wins for each player in 2020, then joins this with the players table to retrieve the player's details, and finally orders by the number of wins in descending order and limits to 1 to find the player with the most wins. This approach is logically equivalent to the reference query and produces the same correct result.",
+        "raw_response": "```json\n{\n  \"score\": 10,\n  \"is_correct\": true,\n  \"evaluation_summary\": \"The model's SQL query correctly answers the question. It uses a subquery to first calculate the number of wins for each player in 2020, then joins this with the players table to retrieve the player's details, and finally orders by the number of wins in descending order and limits to 1 to find the player with the most wins. This approach is logically equivalent to the reference query and produces the same correct result.\"\n}\n```"
+      }
+    },
+    "lora_model": {
+      "sql": "SELECT T1.country_code ,  T2.player_id FROM players AS T1 JOIN matches AS T2 ON T1.player_id  =  T2.winner_id WHERE T2.tourney_date  =  '2020' GROUP BY T1.country_code ORDER BY count(*) DESC LIMIT 1;",
+      "execution_match": false,
+      "gemini_eval": {
+        "model_name": "LoRA Model (16-bit)",
+        "score": 0.0,
+        "is_correct": false,
+        "evaluation_summary": "The model's SQL query is fundamentally incorrect. It attempts to select a non-existent column `T2.player_id`, which results in a SQL error. Furthermore, it incorrectly filters the date using `T2.tourney_date = '2020'` instead of extracting the year. Most critically, it groups by `T1.country_code` instead of `T1.player_id`, which fails to identify 'which player' won the highest number of matches, instead aggregating wins by country. It also misses the required `first_name` and `last_name` in the SELECT clause to identify the player. Due to these multiple severe errors, the query does not answer the question.",
+        "raw_response": "{\n  \"score\": 0,\n  \"is_correct\": false,\n  \"evaluation_summary\": \"The model's SQL query is fundamentally incorrect. It attempts to select a non-existent column `T2.player_id`, which results in a SQL error. Furthermore, it incorrectly filters the date using `T2.tourney_date = '2020'` instead of extracting the year. Most critically, it groups by `T1.country_code` instead of `T1.player_id`, which fails to identify 'which player' won the highest number of matches, instead aggregating wins by country. It also misses the required `first_name` and `last_name` in the SELECT clause to identify the player. Due to these multiple severe errors, the query does not answer the question.\"\n}"
+      }
+    },
+    "qlora_model": {
+      "sql": "-- Model not trained yet",
+      "execution_match": false,
+      "gemini_eval": {
+        "model_name": "QLoRA Model (4-bit)",
+        "score": 0.0,
+        "is_correct": false,
+        "evaluation_summary": "The model did not provide a SQL query for evaluation. It stated '-- Model not trained yet', making it impossible to assess correctness.",
+        "raw_response": "{\"score\": 0, \"is_correct\": false, \"evaluation_summary\": \"The model did not provide a SQL query for evaluation. It stated '-- Model not trained yet', making it impossible to assess correctness.\"}"
+      }
+    }
+  },
+  {
+    "id": 5,
+    "db_id": "battle_death",
+    "question": "Find the names of all locations where battles occurred that involved more than 500 deaths, excluding battles commanded by 'Kaloyan'.",
+    "difficulty": "very_hard",
+    "ref_sql": "SELECT DISTINCT T1.name FROM battle AS T1 JOIN death AS T2 ON T1.id = T2.id WHERE T2.id > 500 AND T1.bulgarian_commander != 'Kaloyan';",
+    "base_model": {
+      "sql": "SELECT DISTINCT T2.location FROM battle AS T1 JOIN death AS T2 ON T1.id = T2.cause_of_death WHERE T1.bulgarian_commander != 'Kaloyan' AND T2.id IN (SELECT id FROM death WHERE T2.death > 500)",
+      "execution_match": false,
+      "gemini_eval": {
+        "model_name": "Base Model (qwen2.5:1.5b)",
+        "score": 2.0,
+        "is_correct": false,
+        "evaluation_summary": "The model's query correctly identified `T2.location` as the desired output column and accurately applied the filter `T1.bulgarian_commander != 'Kaloyan'`. However, the query contains two critical errors that make it syntactically incorrect and unexecutable: \n1.  The `JOIN` condition `T1.id = T2.cause_of_death` references a non-existent column `cause_of_death` in the `death` table (the schema has `caused_by_ship_id`).\n2.  The `WHERE` clause condition `T2.death > 500` also references a non-existent column `death` in the `death` table. \nDue to these fundamental errors involving hallucinated column names, the query fails to correctly answer the question. The reference query, while providing a plausible interpretation of the 'more than 500 deaths' condition and the join, incorrectly selects battle names (`T1.name`) instead of locations.",
+        "raw_response": "```json\n{\n  \"score\": 2,\n  \"is_correct\": false,\n  \"evaluation_summary\": \"The model's query correctly identified `T2.location` as the desired output column and accurately applied the filter `T1.bulgarian_commander != 'Kaloyan'`. However, the query contains two critical errors that make it syntactically incorrect and unexecutable: \\n1.  The `JOIN` condition `T1.id = T2.cause_of_death` references a non-existent column `cause_of_death` in the `death` table (the schema has `caused_by_ship_id`).\\n2.  The `WHERE` clause condition `T2.death > 500` also references a non-existent column `death` in the `death` table. \\nDue to these fundamental errors involving hallucinated column names, the query fails to correctly answer the question. The reference query, while providing a plausible interpretation of the 'more than 500 deaths' condition and the join, incorrectly selects battle names (`T1.name`) instead of locations.\"\n}\n```"
+      }
+    },
+    "lora_model": {
+      "sql": "SELECT T1.name FROM battle AS T1 JOIN death AS T2 ON T1.id  =  T2.caused_by_ship_id WHERE T2.result  =  'defeat' GROUP BY T1.name HAVING count(*)  >  500 EXCEPT SELECT T1.name FROM battle AS T1 JOIN death AS T2 ON T1.id  =  T2.caused_by_ship_id JOIN ship AS T3 ON T2.caused_by_ship_id  =  T3.id WHERE T3.name  =  'Kaloyan'",
+      "execution_match": false,
+      "gemini_eval": {
+        "model_name": "LoRA Model (16-bit)",
+        "score": 0.0,
+        "is_correct": false,
+        "evaluation_summary": "The model-generated SQL query is incorrect for several reasons:\n1.  **Syntax Error:** The query attempts to access `T2.result` (column `result` from the `death` table), but the `death` table does not have a `result` column according to the provided schema. This makes the query invalid and unexecutable, as confirmed by the `MODEL_SQL_ERROR` output.\n2.  **Incorrect Join Condition:** The join `ON T1.id = T2.caused_by_ship_id` is logically incorrect. It attempts to link a battle's ID (`battle.id`) to a ship ID that caused a death (`death.caused_by_ship_id`), which does not represent a relationship between a battle and its associated deaths. There is no clear foreign key relationship provided in the schema to link `battle` and `death` tables in a meaningful way for counting deaths per battle.\n3.  **Incorrect Column Selection:** The question asks for the \"names of all *locations*,\" but the query selects `T1.name` (the battle name) instead of the `location` column from the `death` table.\n4.  **Incorrect Filtering for 'Kaloyan':** The `EXCEPT` clause attempts to filter based on a `ship` table (which is not provided in the schema) and `T3.name = 'Kaloyan'`. The question asks to exclude battles *commanded by* 'Kaloyan', which should involve filtering the `bulgarian_commander` column in the `battle` table (e.g., `T1.bulgarian_commander != 'Kaloyan'`).\n\nEven if the reference query also has issues (e.g., selecting battle names instead of locations, and using `T2.id > 500` for death count), the model's query has a critical syntax error and multiple logical flaws that render it completely incorrect.",
+        "raw_response": "{\n  \"score\": 0,\n  \"is_correct\": false,\n  \"evaluation_summary\": \"The model-generated SQL query is incorrect for several reasons:\\n1.  **Syntax Error:** The query attempts to access `T2.result` (column `result` from the `death` table), but the `death` table does not have a `result` column according to the provided schema. This makes the query invalid and unexecutable, as confirmed by the `MODEL_SQL_ERROR` output.\\n2.  **Incorrect Join Condition:** The join `ON T1.id = T2.caused_by_ship_id` is logically incorrect. It attempts to link a battle's ID (`battle.id`) to a ship ID that caused a death (`death.caused_by_ship_id`), which does not represent a relationship between a battle and its associated deaths. There is no clear foreign key relationship provided in the schema to link `battle` and `death` tables in a meaningful way for counting deaths per battle.\\n3.  **Incorrect Column Selection:** The question asks for the \\\"names of all *locations*,\\\" but the query selects `T1.name` (the battle name) instead of the `location` column from the `death` table.\\n4.  **Incorrect Filtering for 'Kaloyan':** The `EXCEPT` clause attempts to filter based on a `ship` table (which is not provided in the schema) and `T3.name = 'Kaloyan'`. The question asks to exclude battles *commanded by* 'Kaloyan', which should involve filtering the `bulgarian_commander` column in the `battle` table (e.g., `T1.bulgarian_commander != 'Kaloyan'`).\\n\\nEven if the reference query also has issues (e.g., selecting battle names instead of locations, and using `T2.id > 500` for death count), the model's query has a critical syntax error and multiple logical flaws that render it completely incorrect.\"\n}"
+      }
+    },
+    "qlora_model": {
+      "sql": "-- Model not trained yet",
+      "execution_match": false,
+      "gemini_eval": {
+        "model_name": "QLoRA Model (4-bit)",
+        "score": 0.0,
+        "is_correct": false,
+        "evaluation_summary": "The model did not generate an SQL query, stating 'Model not trained yet'. Therefore, it cannot be considered correct.",
+        "raw_response": "```json\n{\n  \"score\": 0,\n  \"is_correct\": false,\n  \"evaluation_summary\": \"The model did not generate an SQL query, stating 'Model not trained yet'. Therefore, it cannot be considered correct.\"\n}\n```"
+      }
+    }
+  }
+]
