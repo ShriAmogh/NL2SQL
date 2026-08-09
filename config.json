@@ -1,0 +1,19 @@
+{
+  "dataset_settings": {
+    "active_dataset": "custom_hard",
+    "custom_dataset_path": "data/custom_hard_benchmark.json",
+    "spider_dataset_path": "data/spider/dev.json",
+    "sample_size": 5,
+    "random_seed": 42
+  },
+  "model_settings": {
+    "base_model": "qwen2.5:1.5b",
+    "lora_adapter_path": "models/adapters/lora_16bit",
+    "qlora_adapter_path": "models/adapters/qlora_4bit"
+  },
+  "evaluation_settings": {
+    "use_gemini_evaluator": true,
+    "gemini_model": "gemini-2.5-flash",
+    "output_results_path": "benchmark_results.json"
+  }
+}
